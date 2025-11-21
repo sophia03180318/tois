@@ -1,0 +1,79 @@
+server:
+  port: 9988
+  tomcat:
+    uri-encoding: UTF-8
+    max-threads: 200
+    min-spare-threads: 20
+    accept-count: 500
+    max-connections: 10000
+  connection-timeout: 60000
+  compression:
+    min-response-size: 256
+    enabled: true
+    mime-types: application/json,application/xml,text/html,text/plain,text/css,application/x-javascript
+
+spring:
+  devtools:
+    restart:
+      enabled: false
+  application:
+    name: tois
+  http:
+    encoding:
+      force: true
+      charset: utf-8
+      enabled: true
+  datasource:
+    druid:
+      url: jdbc:oracle:thin:@192.168.73.26:1521/bhm
+      username: jinanv2
+      password: jinanv2
+
+      type: com.alibaba.druid.pool.DruidDataSource
+      initialSize: 5
+      minIdle: 8
+      maxActive: 20
+      maxWait: 60000
+      timeBetweenEvictionRunsMillis: 60000
+      minEvictableIdleTimeMillis: 160000
+      maxEvictableIdleTimeMillis: 230000
+      validationQuery: SELECT 1 FROM DUAL
+      testWhileIdle: true
+      testOnBorrow: false
+      testOnReturn: false
+      keepAlive: true
+  redis:
+    host: 192.168.51.121
+    port: 6379
+    password: jcca@123
+    lettuce:
+      pool:
+        max-wait: -1
+        min-idle: 16
+        max-idle: 32
+        max-active: 8
+    timeout: 5000
+    database: 2
+  servlet:
+    multipart:
+      max-request-size: 100MB
+      max-file-size: 90MB
+
+
+mybatis-plus:
+  type-aliases-package: com.jcca.**.entity
+  mapper-locations: classpath:/mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+
+logging:
+  config: classpath:logback-spring.xml
+
+open: 0 #   1 = 开启
+asekey: 123456ABCDEFGHIJKLMNOPQRSTUVWXYZ
+plantID: jcca  # 平台id
+plantSecret: 123456  # 密钥
+url: 192.168.1.120:5501  # 对端ip地址
+
+callbackUrl: http://IP:9988/tois/receiveAlarm  # 本端ip地址
+
