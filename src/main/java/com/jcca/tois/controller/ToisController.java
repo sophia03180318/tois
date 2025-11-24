@@ -31,9 +31,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import javax.annotation.Resource;
 import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -86,11 +84,12 @@ public class ToisController {
     }
 
 
-    // 定时任务，每小时执行一次
-    @Scheduled(fixedRate = 3600000)
+    // 定时任务，每五分钟执行一次
+    @Scheduled(fixedRate = 300000)
     public void registerRealTimeAlarm() {
         if ("1".equals(open)) {
             callbackRegisterService.registerCallbackUrl();
+            fullAlarmService.getAllAlarms();
         }
     }
 

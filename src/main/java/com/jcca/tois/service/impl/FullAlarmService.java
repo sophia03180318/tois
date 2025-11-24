@@ -16,6 +16,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -36,15 +37,15 @@ import java.util.Map;
 @Service
 public class FullAlarmService {
     @Value("${asekey}")
-    private String asekey;
+    private String asekey = "123456ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
     @Value("${plantID}")
-    private String plantID;
+    private String plantID = "zhonghang";
 
     @Value("${plantSecret}")
-    private String plantSecret;
+    private String plantSecret = "zhonghang123456!@#$%^";
 
-    @Value("${url}")
+    @Value("${congxingUrl}")
     private String url;
 
     @Resource
@@ -54,13 +55,13 @@ public class FullAlarmService {
     @Resource
     private CongxingLogService logService;
 
-    private String fullAlarm = url + "/full_alarm";
+    //private String fullAlarm = url + "/full_alarm";
 
     /**
      * 调用通督平台接口，获取全部实时告警
      */
     public ResultVo getAllAlarms() {
-        log.info("同步实时告警");
+        log.info("同步全量告警:" + url + "/full_alarm");
         CongxingLog congxingLog = new CongxingLog();
         congxingLog.setId(UUIDUtil.generate());
         congxingLog.setType("2");
@@ -96,7 +97,7 @@ public class FullAlarmService {
             // 6. 发送请求
             RestTemplate restTemplate = AuthService.createUnsafeRestTemplate();
             ResponseEntity<String> response = restTemplate.exchange(
-                    UriComponentsBuilder.fromHttpUrl(fullAlarm).toUriString(),
+                    UriComponentsBuilder.fromHttpUrl(url + "/full_alarm").toUriString(),
                     HttpMethod.POST,
                     new org.springframework.http.HttpEntity<>(body, headers),
                     String.class
@@ -130,6 +131,10 @@ public class FullAlarmService {
             }
             return ResultVoUtil.success("[" + timestamp + "] 成功同步" + alarms.size() + "条告警");
 
+        } catch (ResourceAccessException e) {
+            log.error("同步告警连接超时: 请检查网络");
+            congxingLog.setOtherContent("同步告警连接超时: 请检查网络");
+            return ResultVoUtil.error("同步告警连接超时: 请检查网络");
         } catch (Exception e) {
             log.error("[" + timestamp + "] 同步告警异常: ", e);
             return ResultVoUtil.error("同步告警异常!");

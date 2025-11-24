@@ -1,4 +1,4 @@
-package com.jcca.tois;
+package com.jcca;
 
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;

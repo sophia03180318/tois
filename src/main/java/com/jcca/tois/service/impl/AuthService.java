@@ -18,6 +18,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -40,15 +41,15 @@ import java.util.Map;
 @Component
 public class AuthService {
     @Value("${asekey}")
-    private String asekey;
+    private String asekey = "123456ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
     @Value("${plantID}")
-    private String plantID;
+    private String plantID = "zhonghang";
 
     @Value("${plantSecret}")
-    private String plantSecret;
+    private String plantSecret = "zhonghang123456!@#$%^";
 
-    @Value("${url}")
+    @Value("${congxingUrl}")
     private String url;
 
     @Resource
@@ -57,9 +58,10 @@ public class AuthService {
     private CongxingLogService logService;
 
     private String redisKey = "CONGXING_AccessToken";
-    private String authUrl = url + "/query_token";
+   // private String authUrl = url + ;
 
     public String getToken() {
+        log.info("获取Token地址:"+url+"/query_token");
         Object o = redisService.get(redisKey);
         if (ObjectUtil.isNotNull(o)) {
             return o.toString();
@@ -95,9 +97,9 @@ public class AuthService {
             String requestBody = objectMapper.writeValueAsString(requestMap);
 
             // 发送POST请求
-           RestTemplate restTemplate = createUnsafeRestTemplate();
+            RestTemplate restTemplate = createUnsafeRestTemplate();
             ResponseEntity<String> response = restTemplate.exchange(
-                    UriComponentsBuilder.fromHttpUrl(authUrl).toUriString(),
+                    UriComponentsBuilder.fromHttpUrl(url+"/query_token").toUriString(),
                     HttpMethod.POST,
                     new org.springframework.http.HttpEntity<>(requestBody, headers),
                     String.class
@@ -127,17 +129,21 @@ public class AuthService {
                 return "";
             }
             String accessToken = dataNode.get("AccessToken").asText();
-            long tokenAvailableTime = dataNode.get("TokenAvailableTime").asLong();
-
-            if (tokenAvailableTime <= 10) {
+            /* long tokenAvailableTime = dataNode.get("TokenAvailableTime").asLong();
+           if (tokenAvailableTime <= 10) {
                 tokenAvailableTime =3600;
-            }
-            redisService.set(redisKey, accessToken, tokenAvailableTime - 10);
+            }*/
+            redisService.set(redisKey, accessToken);
             return accessToken;
-        } catch (Exception e) {
-            log.error("[" + timestamp + "] 获取Token异常!", e);
+        }catch (ResourceAccessException e){
+            log.error("获取Token连接超时，请检查网络");
+            congxingLog.setOtherContent("获取Token连接超时，请检查网络");
             return "";
-        }finally {
+        }catch (Exception e) {
+            log.error("[" + timestamp + "] 获取Token异常!", e);
+            congxingLog.setOtherContent("获取Token异常!");
+            return "";
+        } finally {
             logService.save(congxingLog);
         }
     }

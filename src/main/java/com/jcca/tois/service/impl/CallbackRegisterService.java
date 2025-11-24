@@ -14,6 +14,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -34,22 +35,22 @@ import java.util.Map;
 @Service
 public class CallbackRegisterService {
 
-    @Value("${plantID}")
-    private String plantID;
-
     @Value("${asekey}")
-    private String asekey;
+    private String asekey="123456ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+    @Value("${plantID}")
+    private String plantID="zhonghang";
 
     @Value("${plantSecret}")
-    private String plantSecret;
+    private String plantSecret="zhonghang123456!@#$%^";
 
-    @Value("${url}")
+    @Value("${congxingUrl}")
     private String url;
 
     @Value("${callbackUrl}")
     private String callbackUrl;
 
-    private String callbackUrlRegister = url + "/real_alarm_callback";
+   // private String callbackUrlRegister = url + "/real_alarm_callback";
     @Resource
     private AuthService authService;
     @Resource
@@ -59,7 +60,7 @@ public class CallbackRegisterService {
      * 注册实时告警回调地址
      */
     public ResultVo registerCallbackUrl() {
-        log.debug("执行注册实时告警回调地址");
+        log.info("注册回调地址:"+ url + "/real_alarm_callback");
         CongxingLog congxingLog = new CongxingLog();
         congxingLog.setId(UUIDUtil.generate());
         congxingLog.setType("1");
@@ -76,7 +77,8 @@ public class CallbackRegisterService {
 
 
             Map<String, String> dataMap = new HashMap<>();
-            dataMap.put("callback_url", callbackUrl);
+            dataMap.put("CallbackUrl", callbackUrl);
+            dataMap.put("PlantID", plantID);
             String dataJson = objectMapper.writeValueAsString(dataMap);
             congxingLog.setOurContent(dataJson);
             String aesData = AES.encryptStr(dataJson, asekey);
@@ -102,7 +104,7 @@ public class CallbackRegisterService {
             // 发送POST请求
             RestTemplate restTemplate = AuthService.createUnsafeRestTemplate();
             ResponseEntity<String> response = restTemplate.exchange(
-                    UriComponentsBuilder.fromHttpUrl(callbackUrlRegister).toUriString(),
+                    UriComponentsBuilder.fromHttpUrl( url + "/real_alarm_callback").toUriString(),
                     HttpMethod.POST,
                     new org.springframework.http.HttpEntity<>(requestBody, headers),
                     String.class
@@ -132,7 +134,11 @@ public class CallbackRegisterService {
             log.info("成功注册实时告警回调地址：" + callbackUrl);
             return ResultVoUtil.success("成功注册实时告警回调地址", callbackUrl);
 
-        } catch (Exception e) {
+        } catch (ResourceAccessException e) {
+            log.error("注册实时告警回调地址连接超时: 请检查网络");
+            congxingLog.setOtherContent("注册实时告警回调地址连接超时: 请检查网络");
+            return ResultVoUtil.error("注册实时告警回调地址连接超时: 请检查网络");
+        }catch (Exception e) {
             log.error("注册实时告警回调地址异常：", e);
             return ResultVoUtil.error("注册实时告警回调地址异常");
         } finally {

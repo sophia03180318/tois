@@ -1,5 +1,5 @@
 server:
-  port: 9988
+  port: 5718
   tomcat:
     uri-encoding: UTF-8
     max-threads: 200
@@ -25,9 +25,9 @@ spring:
       enabled: true
   datasource:
     druid:
-      url: jdbc:oracle:thin:@192.168.73.26:1521/bhm
-      username: jinanv2
-      password: jinanv2
+      url: jdbc:oracle:thin:@192.168.73.27:1521/bhm
+      username: sophia21
+      password: sophia21
 
       type: com.alibaba.druid.pool.DruidDataSource
       initialSize: 5
@@ -43,7 +43,7 @@ spring:
       testOnReturn: false
       keepAlive: true
   redis:
-    host: 192.168.51.121
+    host: 192.168.73.27
     port: 6379
     password: jcca@123
     lettuce:
@@ -53,7 +53,7 @@ spring:
         max-idle: 32
         max-active: 8
     timeout: 5000
-    database: 2
+    database: 4
   servlet:
     multipart:
       max-request-size: 100MB
@@ -69,11 +69,21 @@ mybatis-plus:
 logging:
   config: classpath:logback-spring.xml
 
-open: 0 #   1 = 开启
-asekey: 123456ABCDEFGHIJKLMNOPQRSTUVWXYZ
-plantID: jcca  # 平台id
-plantSecret: 123456  # 密钥
-url: 192.168.1.120:5501  # 对端ip地址
 
-callbackUrl: http://IP:9988/tois/receiveAlarm  # 本端ip地址
+# 从兴syslog版本配置
+congxing:
+  # 是否开启从兴服务 0不开启，1开启
+  open: 1
+  # 本机监听从兴业务端口
+  port: 9994
+  # 消息解码方式，生产环境应为 utf8 测试环境为 gbk
+  decode: gbk
+
+# 从兴https版本配置(济南所用)
+open: 1 #   1 = 开启
+asekey: 123456ABCDEFGHIJKLMNOPQRSTUVWXYZ
+plantID: zhonghang  # 平台id
+plantSecret: zhonghang123456!@#$%^  # 密钥
+congxingUrl: https://192.0.0.114:8889/api/congxing/v1.0  # 对端ip地址
+callbackUrl: http://192.0.0.251:5718/tois/receiveAlarm  # 本端ip地址
 
