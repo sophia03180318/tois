@@ -35,7 +35,7 @@ import java.util.Map;
 @Service
 public class CallbackRegisterService {
 
-    @Value("${asekey}")
+    //@Value("${asekey}")
     private String asekey="123456ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
     @Value("${plantID}")

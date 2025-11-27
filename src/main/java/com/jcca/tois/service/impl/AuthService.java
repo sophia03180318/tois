@@ -40,7 +40,7 @@ import java.util.Map;
 @Slf4j
 @Component
 public class AuthService {
-    @Value("${asekey}")
+    //@Value("${asekey}")
     private String asekey = "123456ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
     @Value("${plantID}")

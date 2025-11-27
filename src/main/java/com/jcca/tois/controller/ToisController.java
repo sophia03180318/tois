@@ -48,9 +48,8 @@ public class ToisController {
     @Value("${open}")
     private String open;
 
-    @Value("${asekey}")
-    private String asekey;
-
+    //@Value("${asekey}")
+    private String asekey = "123456ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
     @Resource
     private FullAlarmService fullAlarmService;

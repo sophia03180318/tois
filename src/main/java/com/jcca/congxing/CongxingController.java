@@ -1,9 +1,6 @@
 package com.jcca.congxing;
 
-import cn.hutool.extra.spring.SpringUtil;
 import com.jcca.congxing.udp.CongxingUDPServer;
-import com.jcca.tois.controller.ToisController;
-import com.jcca.tois.util.ResultVo;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -13,8 +10,6 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.annotation.PostConstruct;
-import java.util.concurrent.Executor;
 
 /**
  * @author HanHW

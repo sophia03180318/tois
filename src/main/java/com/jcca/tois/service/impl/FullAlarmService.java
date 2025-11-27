@@ -36,7 +36,7 @@ import java.util.Map;
 @Slf4j
 @Service
 public class FullAlarmService {
-    @Value("${asekey}")
+    //@Value("${asekey}")
     private String asekey = "123456ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
     @Value("${plantID}")
