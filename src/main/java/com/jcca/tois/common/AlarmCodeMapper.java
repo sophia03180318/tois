@@ -29,9 +29,7 @@ public class AlarmCodeMapper {
         ALARM_CODE_MAP.put(2005, "接口新增");
         ALARM_CODE_MAP.put(2007, "接口down");
         ALARM_CODE_MAP.put(2008, "接口流量大");
-        ALARM_CODE_MAP.put(200, "接口误码");
-
-
+        ALARM_CODE_MAP.put(2009, "接口误码");
     }
 
     public static String getTitleByCode(Integer code) {
